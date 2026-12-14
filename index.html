@@ -181,23 +181,22 @@
     </div>
 
     <!-- ==================== 問題画像拡大閲覧モーダル（最大化表示対応） ==================== -->
-    <div id="image-viewer-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-md z-[105] hidden flex-col items-center justify-center p-2 sm:p-6">
-        <div class="w-full max-w-6xl h-[92vh] rainbow-border-panel rounded-3xl p-3 sm:p-5 flex flex-col gap-3 animate-pop">
-            <div class="flex items-center justify-between border-b-2 border-slate-100 pb-2 shrink-0">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span class="bg-purple-500 text-white text-xs font-black px-2.5 py-1 rounded-lg">IMAGE HINT</span>
-                    <h3 id="modal-image-title" class="font-black text-slate-800 text-base sm:text-xl truncate">公開中の問題画像</h3>
-                </div>
-                <button id="btn-close-image-modal" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-black rounded-xl text-xs sm:text-sm game-btn shadow">
-                    <i class="fa-solid fa-xmark mr-1"></i>閉じる
-                </button>
+    <div id="image-viewer-modal" class="fixed inset-0 h-[100dvh] bg-slate-950/95 backdrop-blur-sm z-[105] hidden flex-col p-1 sm:p-2 select-none">
+        <!-- コンパクト化した上部バー -->
+        <div class="w-full flex items-center justify-between gap-2 bg-slate-900/90 border border-white/20 rounded-lg px-2 py-1 shrink-0 mb-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span class="bg-purple-500 text-white text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded shrink-0">HINT</span>
+                <h3 id="modal-image-title" class="font-black text-white text-xs sm:text-sm truncate">公開中の問題画像</h3>
             </div>
-            <div class="flex-1 w-full bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center border-2 border-cyan-400 p-2 min-h-0">
-                <img id="modal-image-src" src="" alt="問題画像拡大" class="w-full h-full object-contain rounded-lg shadow-2xl">
-            </div>
+            <button id="btn-close-image-modal" class="px-2.5 py-1 bg-red-500 hover:bg-red-600 text-white font-black rounded-md text-[10px] sm:text-xs game-btn shadow shrink-0 flex items-center gap-1">
+                <i class="fa-solid fa-xmark"></i><span>閉じる</span>
+            </button>
+        </div>
+        <!-- 画面の残り領域いっぱいに広がる画像エリア -->
+        <div class="flex-1 w-full bg-black rounded-lg overflow-hidden flex items-center justify-center border border-cyan-500/60 min-h-0">
+            <img id="modal-image-src" src="" alt="問題画像拡大" class="w-full h-full object-contain">
         </div>
     </div>
-
     <!-- ==================== 正解済み解答パネル一覧の全画面モーダル ==================== -->
     <div id="fs-cleared-list-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[112] hidden flex-col items-center justify-between p-3 sm:p-6 select-none">
         <div class="w-full max-w-6xl flex items-center justify-between gap-2 bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white shrink-0">
