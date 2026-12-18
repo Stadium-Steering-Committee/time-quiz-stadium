@@ -110,6 +110,17 @@
             animation: cutinSlide 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
+        /* 3カウント開始演出用ポップアニメーション */
+        @keyframes countdownPop {
+            0% { transform: scale(2.2); opacity: 0; }
+            25% { transform: scale(0.92); opacity: 1; }
+            45% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-countdown-pop {
+            animation: countdownPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
         /* 全画面表示レイアウト：スマホ・PCともに16:9比率のまま画面の隅まで最大限に広げる */
         #fs-main-container {
             display: flex;
@@ -147,7 +158,8 @@
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
-/* 解答パネルシャッター用スタイル */
+
+        /* 解答パネルシャッター用スタイル */
         .answer-shutter-flip {
             transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
             transform: translateY(0%);
@@ -166,6 +178,16 @@
 
     <!-- ゲームカットイン演出オーバーレイ（画面下部に表示） -->
     <div id="cutin-layer" class="fixed inset-x-0 bottom-3 sm:bottom-6 pointer-events-none z-[115] flex items-end justify-center px-3"></div>
+
+    <!-- ==================== 3カウント開始オーバーレイ ==================== -->
+    <div id="prestart-countdown-overlay" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[130] hidden flex-col items-center justify-center select-none pointer-events-none">
+        <div class="text-white/90 text-sm sm:text-xl font-black tracking-widest mb-4 px-5 py-1.5 rounded-full bg-white/15 border border-white/30">
+            <i class="fa-solid fa-flag-checkered mr-2 text-yellow-300"></i>READY...
+        </div>
+        <div id="prestart-countdown-number" class="font-led font-black text-8xl sm:text-[11rem] leading-none text-yellow-300 drop-shadow-[0_10px_0_rgba(15,23,42,0.85)]">
+            3
+        </div>
+    </div>
 
     <!-- カスタム確認モーダル -->
     <div id="confirm-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[120] hidden items-center justify-center p-4">
@@ -197,6 +219,7 @@
             <img id="modal-image-src" src="" alt="問題画像拡大" class="w-full h-full object-contain">
         </div>
     </div>
+
     <!-- ==================== 正解済み解答パネル一覧の全画面モーダル ==================== -->
     <div id="fs-cleared-list-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[112] hidden flex-col items-center justify-between p-3 sm:p-6 select-none">
         <div class="w-full max-w-6xl flex items-center justify-between gap-2 bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white shrink-0">
@@ -343,7 +366,7 @@
                         </button>
                     </div>
 
-<!-- 全画面表示用：解答パネルシャッター -->
+                    <!-- 全画面表示用：解答パネルシャッター -->
                     <div id="fs-shutter-overlay" class="answer-shutter-flip shutter-open hidden absolute inset-0 z-[15] bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 flex flex-col items-center justify-center p-4 text-center select-none pointer-events-none shadow-2xl border-b-4 border-yellow-300">
                         <div id="fs-shutter-content" class="flex flex-col items-center justify-center animate-pop">
                             <div class="font-led font-black text-white text-4xl sm:text-6xl tracking-wider drop-shadow-[0_4px_0_rgba(15,23,42,0.5)]">
@@ -629,7 +652,7 @@
                                     class="w-full px-2 py-1.5 rounded-lg bg-purple-50 border-2 border-purple-300 text-slate-800 font-bold text-xs">
                             </div>
                         </div>
-<div class="bg-indigo-50 border-2 border-indigo-300 rounded-xl p-2.5 mt-2 space-y-2">
+                        <div class="bg-indigo-50 border-2 border-indigo-300 rounded-xl p-2.5 mt-2 space-y-2">
                             <div class="flex items-center justify-between">
                                 <label class="block font-black text-indigo-700 flex items-center gap-1 cursor-pointer">
                                     <input type="checkbox" id="cfg-checkpoint-enabled" class="w-4 h-4 accent-indigo-600 rounded">
@@ -654,7 +677,7 @@
                                 </div>
                             </div>
                         </div>
-<div class="bg-pink-50 border-2 border-pink-300 rounded-xl p-2.5 mt-2 flex items-center justify-between">
+                        <div class="bg-pink-50 border-2 border-pink-300 rounded-xl p-2.5 mt-2 flex items-center justify-between">
                             <label class="font-black text-pink-700 flex items-center gap-1.5 cursor-pointer">
                                 <input type="checkbox" id="cfg-shutter-enabled" checked class="w-4 h-4 accent-pink-600 rounded">
                                 <span>解答パネルシャッター機能を使う（ON/OFF・司会者以外非表示）</span>
@@ -791,7 +814,8 @@
                             <span id="panel-timer-val" class="font-led font-black text-lg sm:text-xl text-blue-500 tabular-nums leading-none">--</span>
                             <span class="text-[9px] font-black text-slate-500">SEC</span>
                         </div>
-<!-- 通常画面用：解答パネルシャッター -->
+
+                        <!-- 通常画面用：解答パネルシャッター -->
                         <div id="panel-shutter-overlay" class="answer-shutter-flip shutter-open hidden absolute inset-0 z-[15] bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 flex flex-col items-center justify-center p-4 text-center select-none pointer-events-none shadow-2xl border-b-4 border-yellow-300">
                             <div id="panel-shutter-content" class="flex flex-col items-center justify-center animate-pop">
                                 <div class="font-led font-black text-white text-3xl sm:text-5xl tracking-wider drop-shadow-[0_4px_0_rgba(15,23,42,0.5)]">
@@ -1013,9 +1037,6 @@
 
         initAuth();
 
-        // ==========================================
-        // 2. パネルの表示・非表示切り替え機能
-        // ==========================================
         function setupPanelToggles() {
             const toggles = [
                 { btn: 'btn-toggle-host-panel', panel: 'host-panel', icon: 'host-panel-toggle-icon', text: 'host-panel-toggle-text' },
@@ -1264,7 +1285,7 @@
                     slot.hasCustom = false;
                     slot.currentUrl = '';
                     slot.syncedAudioId = '';
-                    slot.fileName = (key === 'bgm' || key === 'slideshowBgm') ? '内蔵シンセBGM' : '内蔵ゲームサウンド';
+                    slot.fileName = (key === 'bgm' || key === 'slideshowBgm' || key === 'countdownBgm') ? '内蔵シンセBGM' : '内蔵ゲームサウンド';
                     const nameEl = document.getElementById(`sound-name-${key}`);
                     if (nameEl) nameEl.textContent = slot.fileName;
                 }
@@ -1332,14 +1353,17 @@
         let synthStep = 0;
         let isBgmRunning = false;
 
+        // 3カウント時のBGM（countdownBgm）とクイズ開始時効果音（start）を追加
         const SOUND_DEFS = [
             { key: 'bgm', label: '① 解答中BGM（5MB以上OK・全員に自動共有）', icon: 'fa-solid fa-music text-purple-600', loop: true },
             { key: 'slideshowBgm', label: '② スライドショー時BGM（mp3等・全員に自動共有）', icon: 'fa-solid fa-film text-pink-600', loop: true },
-            { key: 'submit', label: '③ 解答完了ボタン効果音（SE・全員共有）', icon: 'fa-solid fa-bell text-orange-500', loop: false },
-            { key: 'correct', label: '④ 正解時効果音（SE・全員共有）', icon: 'fa-regular fa-circle text-red-500', loop: false },
-            { key: 'wrong', label: '⑤ 不正解時効果音（SE・全員共有）', icon: 'fa-solid fa-xmark text-blue-500', loop: false },
-            { key: 'timeup', label: '⑥ ゲームオーバー音・BGM（全員共有）', icon: 'fa-solid fa-hourglass-end text-purple-500', loop: false },
-            { key: 'clear', label: '⑦ ステージクリア音・BGM（全員共有）', icon: 'fa-solid fa-trophy text-green-500', loop: false }
+            { key: 'countdownBgm', label: '③ 3カウント開始時BGM（mp3等・全員に自動共有）', icon: 'fa-solid fa-stopwatch-20 text-cyan-600', loop: false },
+            { key: 'start', label: '④ クイズ開始時効果音（ピロリン！・全員共有）', icon: 'fa-solid fa-flag-checkered text-green-600', loop: false },
+            { key: 'submit', label: '⑤ 解答完了ボタン効果音（SE・全員共有）', icon: 'fa-solid fa-bell text-orange-500', loop: false },
+            { key: 'correct', label: '⑥ 正解時効果音（SE・全員共有）', icon: 'fa-regular fa-circle text-red-500', loop: false },
+            { key: 'wrong', label: '⑦ 不正解時効果音（SE・全員共有）', icon: 'fa-solid fa-xmark text-blue-500', loop: false },
+            { key: 'timeup', label: '⑧ ゲームオーバー音・BGM（全員共有）', icon: 'fa-solid fa-hourglass-end text-purple-500', loop: false },
+            { key: 'clear', label: '⑨ ステージクリア音・BGM（全員共有）', icon: 'fa-solid fa-trophy text-green-500', loop: false }
         ];
 
         const customMediaPlayers = {};
@@ -1361,7 +1385,7 @@
                     hasCustom: false,
                     currentUrl: '',
                     syncedAudioId: '',
-                    fileName: (def.key === 'bgm' || def.key === 'slideshowBgm') ? '内蔵シンセBGM' : '内蔵ゲームサウンド'
+                    fileName: (def.key === 'bgm' || def.key === 'slideshowBgm' || def.key === 'countdownBgm') ? '内蔵シンセBGM' : '内蔵ゲームサウンド'
                 };
 
                 const row = document.createElement('div');
@@ -1497,6 +1521,27 @@
                                 btn.innerHTML = '<i class="fa-solid fa-stop"></i> 停止';
                             }
                         }
+                    } else if (key === 'countdownBgm') {
+                        const slot = customMediaPlayers.countdownBgm;
+                        if (slot.hasCustom && slot.videoEl.src) {
+                            if (!slot.videoEl.paused) {
+                                slot.videoEl.pause();
+                                slot.videoEl.currentTime = 0;
+                                btn.innerHTML = '<i class="fa-solid fa-play"></i> 試聴';
+                            } else {
+                                slot.videoEl.volume = masterVolume;
+                                slot.videoEl.currentTime = 0;
+                                slot.videoEl.play().catch(() => {});
+                                btn.innerHTML = '<i class="fa-solid fa-stop"></i> 停止';
+                                slot.videoEl.onended = () => {
+                                    btn.innerHTML = '<i class="fa-solid fa-play"></i> 試聴';
+                                };
+                            }
+                        } else {
+                            playCountdownBeep(3);
+                            setTimeout(() => playCountdownBeep(2), 1000);
+                            setTimeout(() => playCountdownBeep(1), 2000);
+                        }
                     } else {
                         playGameEventSound(key);
                     }
@@ -1514,7 +1559,7 @@
                     slot.hasCustom = false;
                     slot.currentUrl = '';
                     slot.syncedAudioId = '';
-                    slot.fileName = (key === 'bgm' || key === 'slideshowBgm') ? '内蔵シンセBGM' : '内蔵ゲームサウンド';
+                    slot.fileName = (key === 'bgm' || key === 'slideshowBgm' || key === 'countdownBgm') ? '内蔵シンセBGM' : '内蔵ゲームサウンド';
                     document.getElementById(`sound-name-${key}`).textContent = slot.fileName;
 
                     if (currentRoomId) {
@@ -1576,13 +1621,50 @@
         window.addEventListener('pointerdown', unlockAllAudio, { once: true });
 
         function stopAllEventMedia() {
-            ['submit', 'correct', 'wrong', 'timeup', 'clear'].forEach(k => {
+            ['countdownBgm', 'start', 'submit', 'correct', 'wrong', 'timeup', 'clear'].forEach(k => {
                 const p = customMediaPlayers[k]?.videoEl;
                 if (p && !p.paused) {
                     p.pause();
                     p.currentTime = 0;
                 }
             });
+        }
+
+        // 3カウント時の内蔵ビープ音（カスタムBGM未設定時に使用）
+        function playCountdownBeep(countNum) {
+            if (isMuted) return;
+            try {
+                ensureAudioCtx();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(countNum === 1 ? 880 : 660, now);
+                gain.gain.setValueAtTime(masterVolume * 0.35, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                osc.start(now);
+                osc.stop(now + 0.24);
+            } catch (e) {}
+        }
+
+        function startCountdownBgm() {
+            if (isMuted) return;
+            const slot = customMediaPlayers.countdownBgm;
+            if (slot && slot.hasCustom && slot.currentUrl) {
+                slot.videoEl.volume = masterVolume;
+                slot.videoEl.currentTime = 0;
+                slot.videoEl.play().catch(() => {});
+            }
+        }
+
+        function stopCountdownBgm() {
+            const p = customMediaPlayers.countdownBgm?.videoEl;
+            if (p && !p.paused) {
+                p.pause();
+                p.currentTime = 0;
+            }
         }
 
         function playGameEventSound(type) {
@@ -1940,11 +2022,11 @@
                     timeLimit: 60,
                     problemPoints: 100,
                     refAnswers: '山形県、山梨県、富山県、岡山県、山口県、和歌山県',
-checkpointEnabled: false,
+                    checkpointEnabled: false,
                     checkpointInterval: 3,
                     checkpointPoints: 50,
                     clearPoints: 100,
-shutterEnabled: true,
+                    shutterEnabled: true,
                     challengerTeamId: 'ALL',
                     selectedParticipantUids: initialOrder,
                     teams: {},
@@ -1957,6 +2039,7 @@ shutterEnabled: true,
                         durationPerSlide: 4000
                     },
                     endTime: 0,
+                    preStartEndTime: 0,
                     turnIndex: 0,
                     submittedFlag: false,
                     panelHighlightRed: false,
@@ -2057,7 +2140,9 @@ shutterEnabled: true,
             const rId = currentRoomId;
             stopQuizBgm();
             stopSlideshowBgm();
+            stopCountdownBgm();
             stopAllEventMedia();
+            hidePrestartCountdownOverlay();
             closeFullscreenBoard();
             closeSlideshowViewerLocal();
             if (roomUnsubscribe) roomUnsubscribe();
@@ -2101,6 +2186,8 @@ shutterEnabled: true,
         let lastCorrectEvent = 0;
         let lastWrongEvent = 0;
         let lastActiveImageIndex = -1;
+        let lastPrestartBeep = -1;
+        let isPromotingFromCountdown = false;
         let seenStrokeIds = new Set();
 
         let isHostPanelManuallyToggled = false;
@@ -2108,6 +2195,34 @@ shutterEnabled: true,
         document.getElementById('btn-toggle-host-panel').addEventListener('click', () => {
             isHostPanelManuallyToggled = !document.getElementById('host-panel').classList.contains('hidden');
         });
+
+        function hidePrestartCountdownOverlay() {
+            const ov = document.getElementById('prestart-countdown-overlay');
+            if (ov) {
+                ov.classList.add('hidden');
+                ov.classList.remove('flex');
+            }
+            lastPrestartBeep = -1;
+        }
+
+        function showPrestartCountdownNumber(num) {
+            const ov = document.getElementById('prestart-countdown-overlay');
+            const numEl = document.getElementById('prestart-countdown-number');
+            if (!ov || !numEl) return;
+            ov.classList.remove('hidden');
+            ov.classList.add('flex');
+            numEl.textContent = String(num);
+            numEl.classList.remove('animate-countdown-pop');
+            void numEl.offsetWidth;
+            numEl.classList.add('animate-countdown-pop');
+
+            const colorClasses = {
+                3: 'text-cyan-300',
+                2: 'text-yellow-300',
+                1: 'text-red-400'
+            };
+            numEl.className = `font-led font-black text-8xl sm:text-[11rem] leading-none drop-shadow-[0_10px_0_rgba(15,23,42,0.85)] animate-countdown-pop ${colorClasses[num] || 'text-yellow-300'}`;
+        }
 
         function enterRoom(roomId) {
             currentRoomId = roomId;
@@ -2124,6 +2239,8 @@ shutterEnabled: true,
             lastCorrectEvent = 0;
             lastWrongEvent = 0;
             lastActiveImageIndex = -1;
+            lastPrestartBeep = -1;
+            isPromotingFromCountdown = false;
             isHostPanelManuallyToggled = false;
 
             const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', roomId);
@@ -2150,7 +2267,7 @@ shutterEnabled: true,
             }, (err) => console.error("Strokes snapshot error:", err));
 
             if (countdownInterval) clearInterval(countdownInterval);
-            countdownInterval = setInterval(updateCountdown, 250);
+            countdownInterval = setInterval(updateCountdown, 100);
         }
 
         function onRoomUpdated(data) {
@@ -2184,7 +2301,7 @@ shutterEnabled: true,
                 lastCorrectEvent = data.correctCountEvent;
                 playGameEventSound('correct');
                 if (data.status === 'playing') {
-                    triggerCutin('⭕ GREAT!!', 'bg-red-500 border-yellow-300 text-white');
+                    triggerCutin('GREAT!!', 'bg-red-500 border-yellow-300 text-white');
                 }
             }
 
@@ -2199,13 +2316,22 @@ shutterEnabled: true,
             }
 
             if (prevStatus !== data.status) {
-                if (data.status === 'playing') {
+                if (data.status === 'countdown') {
+                    stopQuizBgm();
+                    lastPrestartBeep = -1;
+                    isPromotingFromCountdown = false;
+                    startCountdownBgm();
+                } else if (data.status === 'playing') {
+                    hidePrestartCountdownOverlay();
+                    stopCountdownBgm();
                     hasTriggeredLocalTimeup = false;
                     playGameEventSound('start');
                     if (!isSlideshowModalActive) {
                         startQuizBgm();
                     }
                 } else {
+                    hidePrestartCountdownOverlay();
+                    stopCountdownBgm();
                     stopQuizBgm();
                     if (data.status === 'cleared') {
                         playGameEventSound('clear');
@@ -2232,6 +2358,7 @@ shutterEnabled: true,
 
             const statusMap = {
                 waiting: { text: '作戦会議中', cls: 'bg-slate-100 border-slate-300 text-slate-700' },
+                countdown: { text: '⏱️ 開始カウント中', cls: 'bg-yellow-50 border-yellow-500 text-orange-600 animate-pulse' },
                 playing: { text: '🔥 リレー挑戦中！', cls: 'bg-red-50 border-red-500 text-red-600 animate-pulse' },
                 cleared: { text: '🎉 全問クリア！', cls: 'bg-green-50 border-green-500 text-green-600' },
                 gameover: { text: '💀 ゲームオーバー', cls: 'bg-purple-50 border-purple-500 text-purple-600' }
@@ -2378,9 +2505,9 @@ shutterEnabled: true,
                 const firstName = activeOrder.length > 0 ? (data.participants?.[activeOrder[0]]?.name || '---') : '未選択';
                 drawerNameEl.textContent = activeOrder.length > 0 ? `1番手：${firstName}` : '出場解答者未選択';
                 fsDrawerName.textContent = activeOrder.length > 0 ? `1番手：${firstName}` : '未選択';
-                turnBadgeEl.textContent = data.status === 'waiting' ? '開始待機中' : 'ラウンド終了';
+                turnBadgeEl.textContent = data.status === 'countdown' ? 'まもなく開始！' : (data.status === 'waiting' ? '開始待機中' : 'ラウンド終了');
                 turnBadgeEl.className = 'hidden sm:inline-block text-xs font-extrabold text-slate-600 bg-white border border-slate-300 px-3 py-1 rounded-full';
-                fsRoleTag.textContent = '待機中';
+                fsRoleTag.textContent = data.status === 'countdown' ? '準備' : '待機中';
                 fsRoleTag.className = 'bg-slate-200 text-slate-700 text-[8px] sm:text-[10px] font-black px-1 py-0.5 sm:px-1.5 rounded whitespace-nowrap shrink-0';
             }
 
@@ -2401,7 +2528,7 @@ shutterEnabled: true,
             renderClearedFlips(data);
             renderSideLists(data, activeOrder, activeUid);
 
-const shutterChk = document.getElementById('cfg-shutter-enabled');
+            const shutterChk = document.getElementById('cfg-shutter-enabled');
             if (shutterChk && document.activeElement !== shutterChk) {
                 shutterChk.checked = data.shutterEnabled !== false;
             }
@@ -3215,8 +3342,10 @@ const shutterChk = document.getElementById('cfg-shutter-enabled');
             return updates;
         }
 
+        // 「クイズ開始！」ボタン：まず3カウント状態（countdown）に遷移
         document.getElementById('btn-start-relay').addEventListener('click', async () => {
             if (!currentRoomId || !roomState) return;
+            if (roomState.status === 'countdown') return;
             const activeOrder = getEffectiveRelayOrder(roomState);
             if (activeOrder.length === 0) {
                 return showToast("出場する解答者が0人です！", "error");
@@ -3227,33 +3356,32 @@ const shutterChk = document.getElementById('cfg-shutter-enabled');
             const timeLimit = Math.max(10, parseInt(document.getElementById('cfg-time-limit').value, 10) || 60);
             const problemPoints = Math.max(0, parseInt(document.getElementById('cfg-problem-points').value, 10) || 0);
             const refAnswers = document.getElementById('cfg-ref-answers').value.trim();
-const checkpointEnabled = document.getElementById('cfg-checkpoint-enabled').checked;
+            const checkpointEnabled = document.getElementById('cfg-checkpoint-enabled').checked;
             const checkpointInterval = Math.max(1, parseInt(document.getElementById('cfg-checkpoint-interval').value, 10) || 3);
             const checkpointPoints = Math.max(0, parseInt(document.getElementById('cfg-checkpoint-points').value, 10) || 50);
             const clearPoints = Math.max(0, parseInt(document.getElementById('cfg-clear-points').value, 10) || 100);
 
             const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
             await updateDoc(roomRef, {
-                status: 'playing',
+                status: 'countdown',
+                preStartEndTime: Date.now() + 3000,
                 questionText: qText,
                 targetCount: targetCount,
                 timeLimit: timeLimit,
                 problemPoints: problemPoints,
                 refAnswers: refAnswers,
-checkpointEnabled: checkpointEnabled,
+                checkpointEnabled: checkpointEnabled,
                 checkpointInterval: checkpointInterval,
                 checkpointPoints: checkpointPoints,
                 clearPoints: clearPoints,
-shutterEnabled: document.getElementById('cfg-shutter-enabled') ? document.getElementById('cfg-shutter-enabled').checked : true,
-                endTime: Date.now() + timeLimit * 1000,
+                shutterEnabled: document.getElementById('cfg-shutter-enabled') ? document.getElementById('cfg-shutter-enabled').checked : true,
+                endTime: 0,
                 turnIndex: 0,
                 submittedFlag: false,
                 panelHighlightRed: false,
                 clearedFlips: [],
                 clearVersion: (roomState.clearVersion || 1) + 1
             });
-
-            triggerBotAutoDrawIfNeeded(0, activeOrder, roomState.participants);
         });
 
         document.getElementById('btn-force-clear').addEventListener('click', async () => {
@@ -3281,6 +3409,7 @@ shutterEnabled: document.getElementById('cfg-shutter-enabled') ? document.getEle
             const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
             await updateDoc(roomRef, {
                 status: 'waiting',
+                preStartEndTime: 0,
                 endTime: 0,
                 turnIndex: 0,
                 submittedFlag: false,
@@ -3304,7 +3433,7 @@ shutterEnabled: document.getElementById('cfg-shutter-enabled') ? document.getEle
             return thumbCanvas.toDataURL('image/jpeg', 0.65);
         }
 
-async function handleJudgeCorrect() {
+        async function handleJudgeCorrect() {
             if (isJudgingCorrectLock) return;
             if (!currentRoomId || !roomState || roomState.status !== 'playing' || roomState.panelHighlightRed) return;
             const activeOrder = getEffectiveRelayOrder(roomState);
@@ -3344,14 +3473,11 @@ async function handleJudgeCorrect() {
                 const updatedParticipants = { ...(roomState.participants || {}) };
                 const cTeamId = roomState.challengerTeamId || 'ALL';
 
-                // ==========================================
-                // ★ 途中点・ポイント加算ロジック
-                // ==========================================
+                // 途中点・ポイント加算ロジック
                 if (roomState.checkpointEnabled && roomState.checkpointInterval > 0 && !isAllCleared) {
                     const interval = roomState.checkpointInterval;
                     const cpPts = roomState.checkpointPoints || 0;
-                    
-                    // 設定された間隔の正解時に途中点を加算（※トースト通知UIは削除）
+
                     if (nextCleared.length % interval === 0) {
                         activeOrder.forEach(uid => {
                             if (updatedParticipants[uid]) {
@@ -3384,19 +3510,14 @@ async function handleJudgeCorrect() {
                 if (!roomState || roomState.status !== 'playing') return;
 
                 if (isAllCleared) {
-                    // ==========================================
-                    // ★ ステージクリア時のポイント加算（仕様変更反映）
-                    // ==========================================
                     let clPts = 0;
                     if (!roomState.checkpointEnabled) {
-                        // 途中点がOFF：従来の「獲得ポイント」を使用
                         clPts = typeof roomState.problemPoints === 'number' ? roomState.problemPoints : 100;
                     } else {
-                        // 途中点がON：クリア時ポイントから、これまでに獲得した途中点の合計を引いた残りを加算
                         const baseClearPts = typeof roomState.clearPoints === 'number' ? roomState.clearPoints : 100;
                         const interval = roomState.checkpointInterval || 3;
                         const cpPts = roomState.checkpointPoints || 50;
-                        
+
                         let totalCpEarned = 0;
                         if (interval > 0) {
                             const totalCpCount = Math.floor((target - 1) / interval);
@@ -3449,6 +3570,7 @@ async function handleJudgeCorrect() {
                 isJudgingCorrectLock = false;
             }
         }
+
         async function handleJudgeWrong() {
             if (!currentRoomId || !roomState || roomState.status !== 'playing' || roomState.panelHighlightRed) return;
             const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
@@ -3559,6 +3681,45 @@ async function handleJudgeCorrect() {
             const fsTimerEl = document.getElementById('fs-timer-val');
             const totalLimit = roomState.timeLimit || 60;
 
+            if (roomState.status === 'countdown') {
+                const remMs = (roomState.preStartEndTime || 0) - Date.now();
+                const remSec = Math.ceil(remMs / 1000);
+                if (remSec > 0) {
+                    const displayNum = Math.min(3, remSec);
+                    if (displayNum !== lastPrestartBeep) {
+                        lastPrestartBeep = displayNum;
+                        showPrestartCountdownNumber(displayNum);
+                        const cdSlot = customMediaPlayers.countdownBgm;
+                        if (!cdSlot || !cdSlot.hasCustom) {
+                            playCountdownBeep(displayNum);
+                        }
+                    }
+                } else {
+                    hidePrestartCountdownOverlay();
+                    const me = roomState.participants?.[currentUser.uid];
+                    if (me && me.role === 'host' && !isPromotingFromCountdown) {
+                        isPromotingFromCountdown = true;
+                        try {
+                            const activeOrder = getEffectiveRelayOrder(roomState);
+                            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
+                            await updateDoc(roomRef, {
+                                status: 'playing',
+                                endTime: Date.now() + totalLimit * 1000
+                            });
+                            triggerBotAutoDrawIfNeeded(0, activeOrder, roomState.participants);
+                        } catch (err) {
+                            console.error("Failed to start playing after countdown:", err);
+                            isPromotingFromCountdown = false;
+                        }
+                    }
+                }
+                timerEl.textContent = totalLimit;
+                if (panelTimerEl) panelTimerEl.textContent = totalLimit;
+                fsTimerEl.textContent = totalLimit;
+                applyTimerAppearance(totalLimit, totalLimit);
+                return;
+            }
+
             if (roomState.status === 'playing') {
                 const rem = Math.max(0, Math.ceil((roomState.endTime - Date.now()) / 1000));
                 timerEl.textContent = rem;
@@ -3613,7 +3774,7 @@ async function handleJudgeCorrect() {
         let strokeBuffer = [];
         let strokeSyncTimer = null;
 
-// 解答パネルシャッター状態管理
+        // 解答パネルシャッター状態管理
         let isCurrentlyWriting = false;
         let writingReleaseTimer = null;
         let lastShutterModeKey = '';
@@ -3684,7 +3845,7 @@ async function handleJudgeCorrect() {
 
             const enabled = data?.shutterEnabled !== false;
             const isHost = myRole === 'host';
-const isMyTurnDrawing = isMyActiveTurn();
+            const isMyTurnDrawing = isMyActiveTurn();
             const isSubmitted = Boolean(data?.submittedFlag);
             const isPlaying = data?.status === 'playing';
             const isRedHighlight = Boolean(data?.panelHighlightRed);
@@ -3824,7 +3985,7 @@ const isMyTurnDrawing = isMyActiveTurn();
             e.preventDefault();
             drawingNow = true;
             activeSourceCanvas = targetCanvas;
-markWritingActivity();
+            markWritingActivity();
             const pt = getPointForCanvas(e, targetCanvas);
             strokeBuffer = [pt];
 
@@ -3846,7 +4007,7 @@ markWritingActivity();
             if (Math.hypot(pt.x - prev.x, pt.y - prev.y) < 3) return;
 
             strokeBuffer.push(pt);
-markWritingActivity();
+            markWritingActivity();
             [liveCtx, fsCtx].forEach(ctx => {
                 ctx.beginPath();
                 ctx.strokeStyle = activeColor;
@@ -3860,7 +4021,7 @@ markWritingActivity();
         async function endStrokeOnCanvas() {
             if (!drawingNow) return;
             drawingNow = false;
-scheduleWritingReleaseAfter1Sec();
+            scheduleWritingReleaseAfter1Sec();
             activeSourceCanvas = null;
             if (strokeBuffer.length === 0 || !currentRoomId || !roomState) return;
 
