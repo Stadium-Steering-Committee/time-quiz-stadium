@@ -80,7 +80,7 @@
         }
         canvas.relay-canvas {
             touch-action: none;
-            background-color: #1f48ff;
+            background-color: transparent;
             transition: background-color 0.2s ease;
         }
         /* アニメーション */
@@ -180,7 +180,7 @@
     <div id="cutin-layer" class="fixed inset-x-0 bottom-3 sm:bottom-6 pointer-events-none z-[115] flex items-end justify-center px-3"></div>
 
     <!-- ==================== 4カウント開始オーバーレイ (3, 2, 1, START!) ==================== -->
-    <div id="prestart-countdown-overlay" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[130] hidden flex-col items-center justify-center select-none pointer-events-none">
+    <div id="prestart-countdown-overlay" class="fixed inset-0 bg-slate-950/85 z-[130] hidden flex-col items-center justify-center select-none pointer-events-none">
         <div id="prestart-countdown-label" class="text-white/90 text-sm sm:text-xl font-black tracking-widest mb-4 px-5 py-1.5 rounded-full bg-white/15 border border-white/30">
             <i class="fa-solid fa-flag-checkered mr-2 text-yellow-300"></i>READY...
         </div>
@@ -190,7 +190,7 @@
     </div>
 
     <!-- カスタム確認モーダル -->
-    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[120] hidden items-center justify-center p-4">
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 z-[120] hidden items-center justify-center p-4">
         <div class="rainbow-border-panel rounded-3xl p-6 max-w-sm w-full text-center animate-pop">
             <div class="text-4xl mb-2 text-orange-500"><i class="fa-solid fa-circle-question"></i></div>
             <h3 id="confirm-title" class="text-xl font-black mb-2 text-slate-800">確認</h3>
@@ -203,7 +203,7 @@
     </div>
 
     <!-- ==================== 問題画像拡大閲覧モーダル（10問テスト問題選択ボタン対応） ==================== -->
-    <div id="image-viewer-modal" class="fixed inset-0 h-[100dvh] bg-slate-950/95 backdrop-blur-sm z-[105] hidden flex-col p-1 sm:p-2 select-none">
+    <div id="image-viewer-modal" class="fixed inset-0 h-[100dvh] bg-slate-950/95 z-[105] hidden flex-col p-1 sm:p-2 select-none">
         <!-- コンパクト化した上部バー -->
         <div class="w-full flex items-center justify-between gap-2 bg-slate-900/90 border border-white/20 rounded-lg px-2 py-1 shrink-0 mb-1">
             <div class="flex items-center gap-1.5 min-w-0">
@@ -233,7 +233,7 @@
     </div>
 
     <!-- ==================== 正解済み解答パネル一覧の全画面モーダル ==================== -->
-    <div id="fs-cleared-list-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-[112] hidden flex-col items-center justify-between p-3 sm:p-6 select-none">
+    <div id="fs-cleared-list-modal" class="fixed inset-0 bg-slate-950/95 z-[112] hidden flex-col items-center justify-between p-3 sm:p-6 select-none">
         <div class="w-full max-w-6xl flex items-center justify-between gap-2 bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white shrink-0">
             <div class="flex items-center gap-2">
                 <span class="bg-green-500 text-white text-xs font-black px-2.5 py-1 rounded-lg">
@@ -251,7 +251,7 @@
     </div>
 
     <!-- ==================== 問題スライドショー全画面モーダル（最大化表示対応） ==================== -->
-    <div id="slideshow-viewer-modal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[110] hidden flex-col items-center justify-between p-3 sm:p-6 select-none">
+    <div id="slideshow-viewer-modal" class="fixed inset-0 bg-slate-950/95 z-[110] hidden flex-col items-center justify-between p-3 sm:p-6 select-none">
         <div class="w-full max-w-6xl flex items-center justify-between gap-2 bg-white/10 border border-white/20 rounded-2xl px-4 py-2 text-white shrink-0">
             <div class="flex items-center gap-2 min-w-0">
                 <span class="bg-gradient-to-r from-pink-500 to-orange-500 text-white text-xs font-black px-2.5 py-1 rounded-lg animate-pulse shrink-0">
@@ -331,20 +331,23 @@
                         <button id="btn-fs-open-cleared-list" class="px-2 py-1 sm:px-2.5 sm:py-1 bg-green-500 hover:bg-green-600 text-white font-black rounded-md text-[9px] sm:text-[11px] game-btn whitespace-nowrap flex items-center gap-1 shadow">
                             <i class="fa-solid fa-layer-group"></i><span>正解一覧</span>
                         </button>
+                        <div id="fs-selected-q-badge" class="hidden bg-yellow-400 text-slate-900 border border-orange-500 text-[9px] sm:text-[11px] font-black px-2 py-0.5 sm:py-1 rounded-md pointer-events-none shadow whitespace-nowrap">
+                            選択中: -
+                        </div>
                         <div id="fs-spectating-badge" class="hidden bg-white/95 text-blue-600 border border-blue-400 text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded-md pointer-events-none flex items-center gap-1 shadow">
                             <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span> 観戦中
                         </div>
                     </div>
 
                     <!-- パネル内右上：一回り小さくした残り制限時間表示 -->
-                    <div id="fs-timer-box" class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 bg-white/95 backdrop-blur-sm border border-blue-500 sm:border-2 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-lg flex items-center justify-center gap-1 shadow-md transition-colors duration-200 pointer-events-none">
+                    <div id="fs-timer-box" class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 bg-white/95 border border-blue-500 sm:border-2 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-lg flex items-center justify-center gap-1 shadow-md transition-colors duration-200 pointer-events-none">
                         <i id="fs-timer-icon" class="fa-solid fa-stopwatch text-blue-500 text-[10px] sm:text-xs"></i>
                         <span id="fs-timer-val" class="font-led font-black text-sm sm:text-xl text-blue-500 tabular-nums leading-none">--</span>
                         <span class="text-[8px] sm:text-[10px] font-black text-slate-500">SEC</span>
                     </div>
 
                     <!-- パネル内中央上部：解答者用ツールバー（四角ボタン：全削除・解答完了・問題画像） -->
-                    <div id="fs-drawer-toolbar" class="hidden absolute top-1.5 sm:top-2 left-1/2 -translate-x-1/2 z-20 flex flex-row items-center gap-1 sm:gap-1.5 bg-slate-900/75 backdrop-blur-sm px-1.5 sm:px-2.5 py-1 rounded-lg border border-white/40 shadow-lg">
+                    <div id="fs-drawer-toolbar" class="hidden absolute top-1.5 sm:top-2 left-1/2 -translate-x-1/2 z-20 flex flex-row items-center gap-1 sm:gap-1.5 bg-slate-900/85 px-1.5 sm:px-2.5 py-1 rounded-lg border border-white/40 shadow-lg">
                         <button id="btn-fs-clear" class="px-2 py-0.5 sm:px-2.5 sm:py-1 bg-red-500 hover:bg-red-600 text-white font-black rounded-md text-[9px] sm:text-[11px] game-btn whitespace-nowrap flex items-center gap-1 shadow">
                             <i class="fa-solid fa-trash-can"></i><span>削除</span>
                         </button>
@@ -358,7 +361,7 @@
                     </div>
 
                     <!-- パネル内中央上部：司会者用ツールバー（四角ボタン：正解・不正解・問題画像） -->
-                    <div id="fs-host-toolbar" class="hidden absolute top-1.5 sm:top-2 left-1/2 -translate-x-1/2 z-20 flex flex-row items-center gap-1 sm:gap-1.5 bg-slate-900/75 backdrop-blur-sm px-1.5 sm:px-2.5 py-1 rounded-lg border border-white/40 shadow-lg">
+                    <div id="fs-host-toolbar" class="hidden absolute top-1.5 sm:top-2 left-1/2 -translate-x-1/2 z-20 flex flex-row items-center gap-1 sm:gap-1.5 bg-slate-900/85 px-1.5 sm:px-2.5 py-1 rounded-lg border border-white/40 shadow-lg">
                         <button id="btn-fs-correct" class="px-2 py-0.5 sm:px-2.5 sm:py-1 bg-red-500 hover:bg-red-600 text-white font-black rounded-md text-[9px] sm:text-[11px] game-btn whitespace-nowrap flex items-center gap-1 shadow">
                             <span>⭕</span><span>正解</span>
                         </button>
@@ -371,7 +374,7 @@
                     </div>
 
                     <!-- パネル内中央上部：観覧者・待機者用ツールバー（四角ボタン：問題画像） -->
-                    <div id="fs-viewer-toolbar" class="hidden absolute top-1.5 sm:top-2 left-1/2 -translate-x-1/2 z-20 flex flex-row items-center gap-1 bg-slate-900/75 backdrop-blur-sm px-2 py-1 rounded-lg border border-white/40 shadow-lg">
+                    <div id="fs-viewer-toolbar" class="hidden absolute top-1.5 sm:top-2 left-1/2 -translate-x-1/2 z-20 flex flex-row items-center gap-1 bg-slate-900/85 px-2 py-1 rounded-lg border border-white/40 shadow-lg">
                         <button id="btn-fs-spec-view-image" class="relative px-2 py-0.5 sm:px-2.5 sm:py-1 bg-purple-500 hover:bg-purple-600 text-white font-black rounded-md text-[9px] sm:text-[11px] game-btn whitespace-nowrap flex items-center gap-1 shadow">
                             <i class="fa-regular fa-image"></i><span>問題画像</span>
                             <span id="fs-spec-image-new-badge" class="hidden absolute -top-1.5 -right-1 bg-red-500 text-white text-[7px] font-black px-1 rounded-sm animate-bounce">NEW</span>
@@ -396,7 +399,7 @@
                         </div>
                     </div>
 
-                    <div id="fs-timeup-overlay" class="hidden absolute inset-0 bg-purple-900/75 backdrop-blur-xs flex items-center justify-center p-4 z-20">
+                    <div id="fs-timeup-overlay" class="hidden absolute inset-0 bg-purple-900/85 flex items-center justify-center p-4 z-20">
                         <div class="bg-white border-4 border-red-500 px-6 py-4 rounded-3xl text-center shadow-2xl animate-pop">
                             <div class="text-3xl sm:text-5xl mb-1">⏰💦</div>
                             <div class="text-red-500 font-black text-xl sm:text-4xl tracking-wider">GAME OVER</div>
@@ -831,7 +834,7 @@
                         </div>
 
                         <!-- パネル内右上：制限時間タイマー（通常表示用） -->
-                        <div id="panel-timer-box" class="absolute top-2.5 right-2.5 z-20 bg-white/95 backdrop-blur-sm border-2 border-blue-500 px-2.5 py-1 rounded-xl flex items-center gap-1 shadow-md transition-colors duration-200 pointer-events-none">
+                        <div id="panel-timer-box" class="absolute top-2.5 right-2.5 z-20 bg-white/95 border-2 border-blue-500 px-2.5 py-1 rounded-xl flex items-center gap-1 shadow-md transition-colors duration-200 pointer-events-none">
                             <i id="panel-timer-icon" class="fa-solid fa-stopwatch text-blue-500 text-xs"></i>
                             <span id="panel-timer-val" class="font-led font-black text-lg sm:text-xl text-blue-500 tabular-nums leading-none">--</span>
                             <span class="text-[9px] font-black text-slate-500">SEC</span>
@@ -1023,6 +1026,21 @@
         const db = getFirestore(app);
         const storage = getStorage(app);
 
+        // 虹の7色チームカラー定義および取得ヘルパー
+        const RAINBOW_COLORS = [
+            { key: 'red', name: 'レッド', hex: '#ef4444', badge: 'bg-red-500 text-white', border: 'border-red-400', bgSoft: 'bg-red-50/70', text: 'text-red-600' },
+            { key: 'orange', name: 'オレンジ', hex: '#f97316', badge: 'bg-orange-500 text-white', border: 'border-orange-400', bgSoft: 'bg-orange-50/70', text: 'text-orange-600' },
+            { key: 'yellow', name: 'イエロー', hex: '#eab308', badge: 'bg-yellow-400 text-slate-900', border: 'border-yellow-400', bgSoft: 'bg-yellow-50/70', text: 'text-yellow-600' },
+            { key: 'green', name: 'グリーン', hex: '#22c55e', badge: 'bg-green-500 text-white', border: 'border-green-400', bgSoft: 'bg-green-50/70', text: 'text-green-600' },
+            { key: 'cyan', name: 'シアン', hex: '#06b6d4', badge: 'bg-cyan-500 text-white', border: 'border-cyan-400', bgSoft: 'bg-cyan-50/70', text: 'text-cyan-600' },
+            { key: 'blue', name: 'ブルー', hex: '#3b82f6', badge: 'bg-blue-500 text-white', border: 'border-blue-400', bgSoft: 'bg-blue-50/70', text: 'text-blue-600' },
+            { key: 'purple', name: 'パープル', hex: '#a855f7', badge: 'bg-purple-500 text-white', border: 'border-purple-400', bgSoft: 'bg-purple-50/70', text: 'text-purple-600' }
+        ];
+
+        function getColorDef(colorKey) {
+            return RAINBOW_COLORS.find(c => c.key === colorKey) || RAINBOW_COLORS[0];
+        }
+
         let currentUser = null;
         let currentRoomId = null;
         let myNickname = '';
@@ -1089,113 +1107,10 @@
         setupPanelToggles();
 
         // ==========================================
-        // 3. 虹の7色カラーパレット定義
+        // 音声ファイル処理（WAV変換を廃止し、MP3等をそのまま保持）
         // ==========================================
-        const RAINBOW_COLORS = [
-            { key: 'red', name: '赤', hex: '#ef4444', bgSoft: 'bg-red-50', border: 'border-red-500', text: 'text-red-600', badge: 'bg-red-500 text-white' },
-            { key: 'orange', name: '橙', hex: '#f97316', bgSoft: 'bg-orange-50', border: 'border-orange-500', text: 'text-orange-600', badge: 'bg-orange-500 text-white' },
-            { key: 'yellow', name: '黄', hex: '#eab308', bgSoft: 'bg-yellow-50', border: 'border-yellow-500', text: 'text-yellow-700', badge: 'bg-yellow-400 text-slate-900' },
-            { key: 'green', name: '緑', hex: '#22c55e', bgSoft: 'bg-green-50', border: 'border-green-500', text: 'text-green-600', badge: 'bg-green-500 text-white' },
-            { key: 'cyan', name: '水色', hex: '#06b6d4', bgSoft: 'bg-cyan-50', border: 'border-cyan-500', text: 'text-cyan-600', badge: 'bg-cyan-500 text-white' },
-            { key: 'blue', name: '青', hex: '#3b82f6', bgSoft: 'bg-blue-50', border: 'border-blue-500', text: 'text-blue-600', badge: 'bg-blue-500 text-white' },
-            { key: 'purple', name: '紫', hex: '#a855f7', bgSoft: 'bg-purple-50', border: 'border-purple-500', text: 'text-purple-600', badge: 'bg-purple-500 text-white' }
-        ];
-
-        function getColorDef(key) {
-            return RAINBOW_COLORS.find(c => c.key === key) || RAINBOW_COLORS[0];
-        }
-
-        // ==========================================
-        // 音声ファイル自動軽量化・圧縮関数
-        // ==========================================
-        async function compressAudioFile(file, forceTargetRate = 16000) {
-            if (file.size <= 1.5 * 1024 * 1024 && forceTargetRate === 16000) {
-                return file;
-            }
-
-            try {
-                const arrayBuffer = await file.arrayBuffer();
-                const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
-                const audioBuffer = await tempCtx.decodeAudioData(arrayBuffer);
-
-                let targetSampleRate = forceTargetRate;
-                if (audioBuffer.duration > 180) {
-                    targetSampleRate = 8000;
-                } else if (audioBuffer.duration > 90) {
-                    targetSampleRate = 11025;
-                } else if (file.size > 4.5 * 1024 * 1024) {
-                    targetSampleRate = 12000;
-                }
-
-                const targetLength = Math.ceil(audioBuffer.duration * targetSampleRate);
-                const offlineCtx = new OfflineAudioContext(1, targetLength, targetSampleRate);
-
-                const source = offlineCtx.createBufferSource();
-                source.buffer = audioBuffer;
-                source.connect(offlineCtx.destination);
-                source.start(0);
-
-                const renderedBuffer = await offlineCtx.startRendering();
-                if (tempCtx.state !== 'closed') {
-                    await tempCtx.close().catch(() => {});
-                }
-                const wavBlob = audioBufferToWavBlob(renderedBuffer);
-                if (wavBlob) {
-                    const newName = file.name.replace(/\.[^/.]+$/, "") + "_shared.wav";
-                    return new File([wavBlob], newName, { type: "audio/wav" });
-                }
-            } catch (e) {
-                console.warn("Audio compression fallback:", e);
-                return file;
-            }
+        async function compressAudioFile(file) {
             return file;
-        }
-
-        function audioBufferToWavBlob(buffer) {
-            const numOfChan = buffer.numberOfChannels;
-            const length = buffer.length * numOfChan * 2 + 44;
-            const out = new DataView(new ArrayBuffer(length));
-            const channels = [];
-            let sample = 0;
-            let offset = 0;
-            let pos = 0;
-
-            function writeString(str) {
-                for (let i = 0; i < str.length; i++) {
-                    out.setUint8(pos++, str.charCodeAt(i));
-                }
-            }
-            function setUint16(data) { out.setUint16(pos, data, true); pos += 2; }
-            function setUint32(data) { out.setUint32(pos, data, true); pos += 4; }
-
-            writeString('RIFF');
-            setUint32(length - 8);
-            writeString('WAVE');
-            writeString('fmt ');
-            setUint32(16);
-            setUint16(1);
-            setUint16(numOfChan);
-            setUint32(buffer.sampleRate);
-            setUint32(buffer.sampleRate * 2 * numOfChan);
-            setUint16(numOfChan * 2);
-            setUint16(16);
-            writeString('data');
-            setUint32(length - pos - 4);
-
-            for (let i = 0; i < buffer.numberOfChannels; i++) {
-                channels.push(buffer.getChannelData(i));
-            }
-
-            while (offset < buffer.length) {
-                for (let i = 0; i < numOfChan; i++) {
-                    sample = Math.max(-1, Math.min(1, channels[i][offset]));
-                    sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
-                    out.setInt16(pos, sample, true);
-                    pos += 2;
-                }
-                offset++;
-            }
-            return new Blob([out.buffer], { type: 'audio/wav' });
         }
 
         function fileToDataURL(file) {
@@ -1209,8 +1124,8 @@
 
         async function uploadAndShareAudio(roomId, key, rawFile, statusEl) {
             const audioId = `${key}_${Date.now()}`;
-            if (statusEl) statusEl.textContent = `⏳ 音声最適化中 (${(rawFile.size / 1024).toFixed(0)}KB)...`;
-            const optimizedFile = await compressAudioFile(rawFile);
+            if (statusEl) statusEl.textContent = `☁️ 音声ファイルをそのまま準備中 (${(rawFile.size / 1024).toFixed(0)}KB)...`;
+            const optimizedFile = rawFile;
 
             try {
                 if (statusEl) statusEl.textContent = `☁️ 全員へ共有アップロード中...`;
@@ -1258,12 +1173,10 @@
             }
 
             if (statusEl) statusEl.textContent = `📡 ルーム内データ同期中...`;
-            let fileForChunks = optimizedFile;
-            let dataUrl = await fileToDataURL(fileForChunks);
+            let dataUrl = await fileToDataURL(optimizedFile);
 
-            if (dataUrl.length > 8000000) {
-                fileForChunks = await compressAudioFile(rawFile, 8000);
-                dataUrl = await fileToDataURL(fileForChunks);
+            if (dataUrl.length > 10000000) {
+                throw new Error("ファイルサイズが大きすぎます（約7MB以内にしてください）");
             }
             if (dataUrl.length > 10000000) {
                 throw new Error("音声時間が長すぎます（約8分以内にしてください）");
@@ -1395,12 +1308,9 @@
             container.innerHTML = '';
 
             SOUND_DEFS.forEach(def => {
-                const videoEl = document.createElement('video');
-                videoEl.className = 'hidden';
-                videoEl.playsInline = true;
+                const videoEl = new Audio();
                 videoEl.preload = 'auto';
                 videoEl.loop = def.loop;
-                document.body.appendChild(videoEl);
 
                 customMediaPlayers[def.key] = {
                     videoEl,
@@ -2179,21 +2089,9 @@
 
             try {
                 const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', rId);
-                const snap = await getDoc(roomRef);
-                if (snap.exists()) {
-                    const data = snap.data();
-                    const participants = data.participants || {};
-                    delete participants[currentUser.uid];
-                    const order = (data.answererOrder || []).filter(id => id !== currentUser.uid);
-                    const selectedUids = (data.selectedParticipantUids || []).filter(id => id !== currentUser.uid);
-
-                    const realHumans = Object.values(participants).filter(p => !p.isBot);
-                    if (realHumans.length === 0) {
-                        await deleteDoc(roomRef);
-                    } else {
-                        await updateDoc(roomRef, { participants, answererOrder: order, selectedParticipantUids: selectedUids });
-                    }
-                }
+                await updateDoc(roomRef, {
+                    [`participants.${currentUser.uid}`]: null
+                });
             } catch (e) {
                 console.error(e);
             }
@@ -2621,10 +2519,21 @@
 
             const selectedNum = typeof data.selectedQuestionNum === 'number' ? data.selectedQuestionNum : null;
             const clearedNums = new Set(Array.isArray(data.clearedQuestionNums) ? data.clearedQuestionNums : []);
+            const canSelect = isMyActiveTurn();
 
             if (badge) {
                 badge.classList.remove('hidden');
                 badge.textContent = selectedNum ? `選択中: ${selectedNum}番` : '選択中: 未選択';
+            }
+
+            const fsBadge = document.getElementById('fs-selected-q-badge');
+            if (fsBadge) {
+                if (enabled) {
+                    fsBadge.classList.remove('hidden');
+                    fsBadge.textContent = selectedNum ? `問題 ${selectedNum}番` : '番号未選択';
+                } else {
+                    fsBadge.classList.add('hidden');
+                }
             }
 
             const buildBtn = (num) => {
@@ -2633,16 +2542,17 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.dataset.qNum = String(num);
+                btn.disabled = !canSelect || isCleared;
                 btn.className = `flex-1 rounded-lg font-led font-black text-base sm:text-2xl flex items-center justify-center border-2 transition game-btn shadow-md ${
                     isCleared
                         ? 'bg-red-500 border-yellow-300 text-white'
                         : isSelected
                             ? 'bg-yellow-400 border-orange-500 text-slate-900 scale-105'
                             : 'bg-slate-800 hover:bg-slate-700 border-cyan-400/70 text-white'
-                }`;
+                } ${!canSelect && !isCleared ? 'opacity-60 cursor-not-allowed' : ''}`;
                 btn.textContent = isCleared ? '〇' : String(num);
                 btn.addEventListener('click', async () => {
-                    if (!currentRoomId || isCleared) return;
+                    if (!currentRoomId || isCleared || !isMyActiveTurn()) return;
                     const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
                     await updateDoc(roomRef, { selectedQuestionNum: num });
                 });
@@ -3066,6 +2976,17 @@
             });
         }
 
+        async function uploadDataUrlToStorage(dataUrl, path) {
+            const res = await fetch(dataUrl);
+            const blob = await res.blob();
+            const sRef = storageRef(storage, path);
+            const uploadTask = uploadBytesResumable(sRef, blob);
+            await new Promise((resolve, reject) => {
+                uploadTask.on('state_changed', null, reject, resolve);
+            });
+            return await getDownloadURL(uploadTask.snapshot.ref);
+        }
+
         document.getElementById('multi-image-file-input').addEventListener('change', async (e) => {
             const files = Array.from(e.target.files || []);
             if (files.length === 0 || !currentRoomId || !roomState) return;
@@ -3073,15 +2994,23 @@
             const customTitle = document.getElementById('new-img-title').value.trim();
             const currentList = [...(roomState.problemImages || [])];
 
+            showToast(`⏳ ${files.length}枚の画像をアップロード中...`, "info");
             for (let i = 0; i < files.length; i++) {
                 const dataUrl = await compressImageFile(files[i]);
+                let savedUrl = dataUrl;
+                try {
+                    const filePath = `stadium_images/${appId}/${currentRoomId}/problem_${Date.now()}_${i}.jpg`;
+                    savedUrl = await uploadDataUrlToStorage(dataUrl, filePath);
+                } catch (err) {
+                    console.warn("Problem image Storage upload failed, fallback to dataURL:", err);
+                }
                 const label = customTitle
                     ? (files.length > 1 ? `${customTitle} (${i + 1})` : customTitle)
                     : files[i].name.replace(/\.[^/.]+$/, "");
                 currentList.push({
                     id: `img_${Date.now()}_${i}`,
                     title: label,
-                    url: dataUrl
+                    url: savedUrl
                 });
             }
 
@@ -3573,12 +3502,19 @@
 
                 setPanelBackgroundRedState(true);
                 const redSnapshotDataUrl = createCompressedRedSnapshot();
+                let savedSnapshotUrl = redSnapshotDataUrl;
+                try {
+                    const snapPath = `stadium_images/${appId}/${currentRoomId}/cleared_${Date.now()}_${activeUid}.jpg`;
+                    savedSnapshotUrl = await uploadDataUrlToStorage(redSnapshotDataUrl, snapPath);
+                } catch (err) {
+                    console.warn("Cleared snapshot Storage upload failed, fallback to dataURL:", err);
+                }
 
                 const prevCleared = (roomState.clearedFlips || []).map((item, idx) => ({
                     num: item.num || (idx + 1),
                     uid: item.uid || '',
                     name: item.name || '解答者',
-                    imageData: (item.imageData && item.imageData.length > 35000) ? redSnapshotDataUrl : (item.imageData || '')
+                    imageData: item.imageData || ''
                 }));
 
                 const nextCleared = [
@@ -3587,7 +3523,7 @@
                         num: prevCleared.length + 1,
                         uid: activeUid,
                         name: activePlayer?.name || '解答者',
-                        imageData: redSnapshotDataUrl
+                        imageData: savedSnapshotUrl
                     }
                 ];
 
@@ -3814,12 +3750,12 @@
             if (panelTimerEl && panelIconEl && panelBoxEl) {
                 panelTimerEl.className = `font-led font-black text-lg sm:text-xl ${style.textCls} tabular-nums leading-none transition-colors duration-200`;
                 panelIconEl.className = `fa-solid fa-stopwatch ${style.iconCls} text-xs transition-colors duration-200`;
-                panelBoxEl.className = `absolute top-2.5 right-2.5 z-20 ${style.bgCls}/95 backdrop-blur-sm border-2 ${style.borderCls} px-2.5 py-1 rounded-xl flex items-center gap-1 shadow-md transition-colors duration-200 pointer-events-none`;
+                panelBoxEl.className = `absolute top-2.5 right-2.5 z-20 ${style.bgCls}/95 border-2 ${style.borderCls} px-2.5 py-1 rounded-xl flex items-center gap-1 shadow-md transition-colors duration-200 pointer-events-none`;
             }
 
             fsTimerEl.className = `font-led font-black text-sm sm:text-xl ${style.textCls} tabular-nums leading-none transition-colors duration-200`;
             fsIconEl.className = `fa-solid fa-stopwatch ${style.iconCls} text-[10px] sm:text-xs transition-colors duration-200`;
-            fsBoxEl.className = `absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 ${style.bgCls}/95 backdrop-blur-sm border ${style.borderCls} sm:border-2 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-lg flex items-center justify-center gap-1 shadow-md transition-colors duration-200 pointer-events-none`;
+            fsBoxEl.className = `absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 ${style.bgCls}/95 border ${style.borderCls} sm:border-2 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-lg flex items-center justify-center gap-1 shadow-md transition-colors duration-200 pointer-events-none`;
         }
 
         async function updateCountdown() {
@@ -4059,9 +3995,6 @@
 
         function setPanelBackgroundRedState(isRed) {
             const bgColor = isRed ? BOARD_CORRECT_RED_COLOR : BOARD_BG_COLOR;
-            [liveCanvas, fsCanvas].forEach(c => {
-                c.style.backgroundColor = bgColor;
-            });
             const frame = document.getElementById('canvas-frame');
             const fsContainer = document.getElementById('fs-canvas-container');
             if (frame) {
@@ -4074,33 +4007,10 @@
                 fsContainer.classList.toggle('border-red-500', isRed);
                 fsContainer.classList.toggle('border-cyan-500', !isRed);
             }
-
-            [liveCtx, fsCtx].forEach(ctx => {
-                const imgData = ctx.getImageData(0, 0, V_WIDTH, V_HEIGHT);
-                const d = imgData.data;
-                const targetR = isRed ? 239 : 31;
-                const targetG = isRed ? 68 : 72;
-                const targetB = isRed ? 68 : 255;
-
-                for (let i = 0; i < d.length; i += 4) {
-                    const r = d[i];
-                    const g = d[i + 1];
-                    const b = d[i + 2];
-                    if (!(r > 200 && g > 200 && b > 200)) {
-                        d[i] = targetR;
-                        d[i + 1] = targetG;
-                        d[i + 2] = targetB;
-                    }
-                }
-                ctx.putImageData(imgData, 0, 0);
-            });
         }
 
         function clearBothCanvasesLocal(isRed = false) {
             const bgColor = isRed ? BOARD_CORRECT_RED_COLOR : BOARD_BG_COLOR;
-            [liveCanvas, fsCanvas].forEach(c => {
-                c.style.backgroundColor = bgColor;
-            });
             const frame = document.getElementById('canvas-frame');
             const fsContainer = document.getElementById('fs-canvas-container');
             if (frame) {
@@ -4114,8 +4024,7 @@
                 fsContainer.classList.toggle('border-cyan-500', !isRed);
             }
             [liveCtx, fsCtx].forEach(ctx => {
-                ctx.fillStyle = bgColor;
-                ctx.fillRect(0, 0, V_WIDTH, V_HEIGHT);
+                ctx.clearRect(0, 0, V_WIDTH, V_HEIGHT);
             });
         }
 
