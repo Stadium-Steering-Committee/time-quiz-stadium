@@ -2114,6 +2114,7 @@
         let lastActiveImageIndex = -1;
         let lastPrestartStep = -1;
         let isPromotingFromCountdown = false;
+        let redHighlightSafetyTimer = null;
         let seenStrokeIds = new Set();
 
         let isHostPanelManuallyToggled = false;
@@ -2228,9 +2229,28 @@
                 setPanelBackgroundRedState(Boolean(data.panelHighlightRed));
             }
 
-            if (data.submitCountEvent && data.submitCountEvent !== lastSubmitEvent) {
-                lastSubmitEvent = data.submitCountEvent;
-                playGameEventSound('submit');
+            // セーフティネット：万が一パネルが赤（判定中）のまま2.5秒以上固まったら司会者側で自動解除する
+            if (myRole === 'host' && data.status === 'playing' && data.panelHighlightRed) {
+                if (!redHighlightSafetyTimer) {
+                    redHighlightSafetyTimer = setTimeout(async () => {
+                        redHighlightSafetyTimer = null;
+                        if (roomState && roomState.status === 'playing' && roomState.panelHighlightRed && !isJudgingCorrectLock) {
+                            try {
+                                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
+                                await updateDoc(roomRef, {
+                                    panelHighlightRed: false,
+                                    submittedFlag: false,
+                                    timerPaused: false
+                                });
+                            } catch (e) {
+                                console.error("Safety unlock failed:", e);
+                            }
+                        }
+                    }, 2500);
+                }
+            } else if (redHighlightSafetyTimer) {
+                clearTimeout(redHighlightSafetyTimer);
+                redHighlightSafetyTimer = null;
             }
 
             if (data.correctCountEvent && data.correctCountEvent !== lastCorrectEvent) {
@@ -3322,6 +3342,40 @@
             modal.classList.remove('flex');
         }
 
+        function renderClearedFlips(data) {
+            const modal = document.getElementById('fs-cleared-list-modal');
+            if (modal && !modal.classList.contains('hidden')) {
+                renderFsClearedFlips(data);
+            }
+        }
+
+        function renderFsClearedFlips(data) {
+            const grid = document.getElementById('fs-cleared-flips-grid');
+            if (!grid) return;
+            const flips = data?.clearedFlips || [];
+            grid.innerHTML = '';
+
+            if (flips.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center text-white/70 font-bold py-10">まだ正解済みの解答パネルはありません</div>';
+                return;
+            }
+
+            flips.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900 border-2 border-red-400 rounded-xl overflow-hidden shadow-lg flex flex-col';
+                card.innerHTML = `
+                    <div class="bg-red-500 text-white px-2.5 py-1 flex items-center justify-between text-xs font-black">
+                        <span>#${item.num || (idx + 1)}</span>
+                        <span class="truncate ml-2">${escapeHtml(item.name || '解答者')}</span>
+                    </div>
+                    <div class="aspect-video bg-[#ef4444] flex items-center justify-center overflow-hidden">
+                        ${item.imageData ? `<img src="${item.imageData}" alt="正解パネル" class="w-full h-full object-contain">` : '<span class="text-white/70 text-xs font-bold">画像なし</span>'}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
         document.getElementById('btn-fs-open-cleared-list').addEventListener('click', openClearedListModal);
         document.getElementById('btn-close-fs-cleared-modal').addEventListener('click', closeClearedListModal);
 
@@ -4038,6 +4092,34 @@
             });
         }
 
+        function renderStrokeOnBothCanvases(stroke) {
+            if (!stroke) return;
+            if (stroke.isTextStamp && stroke.text) {
+                drawTextStampOnBoth(stroke.text);
+                return;
+            }
+            const pts = stroke.points;
+            if (!Array.isArray(pts) || pts.length === 0) return;
+            const color = stroke.color || PEN_WHITE_COLOR;
+            const size = stroke.size || activeSize;
+
+            [liveCtx, fsCtx].forEach(ctx => {
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = size;
+                if (pts.length === 1) {
+                    ctx.moveTo(pts[0].x, pts[0].y);
+                    ctx.lineTo(pts[0].x + 0.1, pts[0].y + 0.1);
+                } else {
+                    ctx.moveTo(pts[0].x, pts[0].y);
+                    for (let i = 1; i < pts.length; i++) {
+                        ctx.lineTo(pts[i].x, pts[i].y);
+                    }
+                }
+                ctx.stroke();
+            });
+        }
+
         function isMyActiveTurn() {
             if (!roomState || roomState.status !== 'playing' || roomState.submittedFlag || roomState.panelHighlightRed) return false;
             const me = roomState.participants?.[currentUser.uid];
@@ -4111,126 +4193,13 @@
             };
             strokeBuffer = [];
 
-            if (strokeSyncTimer) clearTimeout(strokeSyncTimer);
-            strokeSyncTimer = setTimeout(async () => {
-                try {
-                    const strokesCol = collection(db, 'artifacts', appId, 'public', 'data', `stadium_rainbow_strokes_${currentRoomId}`);
-                    const docRef = await addDoc(strokesCol, payload);
-                    seenStrokeIds.add(docRef.id);
-                } catch (err) {
-                    console.error("Stroke publish error:", err);
-                }
-            }, 180);
-        }
-
-        function renderStrokeOnBothCanvases(stroke) {
-            if (stroke.isTextStamp) {
-                drawTextStampOnBoth(stroke.text);
-                return;
-            }
-            const pts = stroke.points;
-            if (!pts || pts.length === 0) return;
-            [liveCtx, fsCtx].forEach(ctx => {
-                ctx.beginPath();
-                ctx.strokeStyle = PEN_WHITE_COLOR;
-                ctx.lineWidth = stroke.size || 6;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-                ctx.moveTo(pts[0].x, pts[0].y);
-                if (pts.length === 1) {
-                    ctx.lineTo(pts[0].x + 0.1, pts[0].y + 0.1);
-                } else {
-                    for (let i = 1; i < pts.length; i++) {
-                        ctx.lineTo(pts[i].x, pts[i].y);
-                    }
-                }
-                ctx.stroke();
-            });
-        }
-
-        [liveCanvas, fsCanvas].forEach(c => {
-            c.addEventListener('mousedown', (e) => startStrokeOnCanvas(e, c));
-            c.addEventListener('touchstart', (e) => startStrokeOnCanvas(e, c), { passive: false });
-        });
-        window.addEventListener('mousemove', moveStrokeOnCanvas);
-        window.addEventListener('touchmove', moveStrokeOnCanvas, { passive: false });
-        window.addEventListener('mouseup', endStrokeOnCanvas);
-        window.addEventListener('touchend', endStrokeOnCanvas);
-
-        async function executeClearBoard() {
-            if (!isMyActiveTurn() || !currentRoomId || !roomState) return;
-            clearBothCanvasesLocal(false);
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
-            await updateDoc(roomRef, {
-                clearVersion: (roomState.clearVersion || 1) + 1
-            });
-        }
-
-        async function executeSubmitAnswer() {
-            if (!isMyActiveTurn() || !currentRoomId || !roomState) return;
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
-            await updateDoc(roomRef, {
-                submittedFlag: true,
-                submitCountEvent: (roomState.submitCountEvent || 0) + 1
-            });
-        }
-
-        document.getElementById('btn-canvas-clear').addEventListener('click', executeClearBoard);
-        document.getElementById('btn-fs-clear').addEventListener('click', executeClearBoard);
-        document.getElementById('btn-submit-answer').addEventListener('click', executeSubmitAnswer);
-        document.getElementById('btn-fs-submit').addEventListener('click', executeSubmitAnswer);
-
-        function openFullscreenBoard() {
-            const fsModal = document.getElementById('fullscreen-board-modal');
-            fsModal.classList.remove('hidden');
-            fsModal.classList.add('flex');
-            fsCtx.drawImage(liveCanvas, 0, 0);
-        }
-
-        function closeFullscreenBoard() {
-            const fsModal = document.getElementById('fullscreen-board-modal');
-            fsModal.classList.add('hidden');
-            fsModal.classList.remove('flex');
-        }
-
-        document.getElementById('btn-enter-fullscreen').addEventListener('click', openFullscreenBoard);
-        document.getElementById('btn-exit-fullscreen').addEventListener('click', closeFullscreenBoard);
-
-        // ==========================================
-        // 11. 正解済み解答パネル＆サイドリスト描画（司会者による解答順変更対応）
-        // ==========================================
-        function renderClearedFlips(data) {
-            // 通常表示時（下部）の正解済みパネル一覧は非表示
-        }
-
-        function renderFsClearedFlips(data) {
-            const grid = document.getElementById('fs-cleared-flips-grid');
-            const target = data.targetCount || 5;
-            const cleared = data.clearedFlips || [];
-            grid.innerHTML = '';
-
-            for (let i = 0; i < target; i++) {
-                const item = cleared[i];
-                const slot = document.createElement('div');
-                if (item) {
-                    slot.className = 'bg-red-50 border-2 border-red-500 rounded-xl p-2 flex flex-col shadow-sm animate-pop';
-                    slot.innerHTML = `
-                        <div class="flex items-center justify-between text-xs font-black mb-1 px-0.5">
-                            <span class="bg-red-500 text-white px-1.5 rounded">⭕ ${i + 1}</span>
-                            <span class="text-red-700 truncate max-w-[120px]">${escapeHtml(item.name)}</span>
-                        </div>
-                        <div class="aspect-[16/9] rounded-lg overflow-hidden bg-[#ef4444] border border-red-300">
-                            <img src="${item.imageData}" alt="正解${i + 1}" class="w-full h-full object-contain">
-                        </div>
-                    `;
-                } else {
-                    slot.className = 'bg-slate-900/60 border-2 border-dashed border-white/30 rounded-xl p-3 flex flex-col items-center justify-center aspect-[16/11] text-white/50';
-                    slot.innerHTML = `
-                        <span class="text-sm font-black">PANEL ${i + 1}</span>
-                        <span class="text-xs">未クリア</span>
-                    `;
-                }
-                grid.appendChild(slot);
+            // 素早く次の線を描いても前の線がキャンセルされないよう、即座にFirestoreへ送信
+            try {
+                const strokesCol = collection(db, 'artifacts', appId, 'public', 'data', `stadium_rainbow_strokes_${currentRoomId}`);
+                const docRef = await addDoc(strokesCol, payload);
+                seenStrokeIds.add(docRef.id);
+            } catch (err) {
+                console.error("Stroke publish error:", err);
             }
         }
 
