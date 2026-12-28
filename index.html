@@ -4373,6 +4373,60 @@
                 </li>
             `).join('') || '<li class="text-slate-400 text-[11px] font-bold">なし</li>';
         }
+
+        // ==========================================
+        // 11. 全画面ボード開閉＆キャンバス・解答ボタンイベント登録
+        // ==========================================
+        function openFullscreenBoard() {
+            const modal = document.getElementById('fullscreen-board-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFullscreenBoard() {
+            const modal = document.getElementById('fullscreen-board-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('btn-enter-fullscreen')?.addEventListener('click', openFullscreenBoard);
+        document.getElementById('btn-exit-fullscreen')?.addEventListener('click', closeFullscreenBoard);
+
+        // キャンバス描画イベント（マウス＆スマホタッチ両対応）
+        [liveCanvas, fsCanvas].forEach(c => {
+            if (!c) return;
+            c.addEventListener('mousedown', (e) => startStrokeOnCanvas(e, c));
+            c.addEventListener('touchstart', (e) => startStrokeOnCanvas(e, c), { passive: false });
+        });
+        window.addEventListener('mousemove', moveStrokeOnCanvas);
+        window.addEventListener('touchmove', moveStrokeOnCanvas, { passive: false });
+        window.addEventListener('mouseup', endStrokeOnCanvas);
+        window.addEventListener('touchend', endStrokeOnCanvas);
+        window.addEventListener('touchcancel', endStrokeOnCanvas);
+
+        // 解答者の「全消去」「解答完了」ボタン
+        async function handleClearCanvas() {
+            if (!currentRoomId || !roomState || !isMyActiveTurn()) return;
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
+            await updateDoc(roomRef, { clearVersion: (roomState.clearVersion || 1) + 1 });
+        }
+
+        async function handleSubmitAnswer() {
+            if (!currentRoomId || !roomState || !isMyActiveTurn()) return;
+            playGameEventSound('submit');
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
+            await updateDoc(roomRef, {
+                submittedFlag: true,
+                submitCountEvent: (roomState.submitCountEvent || 0) + 1
+            });
+        }
+
+        document.getElementById('btn-canvas-clear')?.addEventListener('click', handleClearCanvas);
+        document.getElementById('btn-fs-clear')?.addEventListener('click', handleClearCanvas);
+        document.getElementById('btn-submit-answer')?.addEventListener('click', handleSubmitAnswer);
+        document.getElementById('btn-fs-submit')?.addEventListener('click', handleSubmitAnswer);
     </script>
 </body>
 </html>
