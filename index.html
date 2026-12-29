@@ -700,6 +700,21 @@
                                 正解した番号が〇に変化
                             </span>
                         </div>
+                        <!-- 解答完了ボタン＆正解一覧機能 ON/OFF（軽量化対応） -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                            <div class="bg-orange-50 border-2 border-orange-300 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                                <label class="font-black text-orange-700 flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="cfg-submit-btn-enabled" checked class="w-4 h-4 accent-orange-500 rounded">
+                                    <span>解答完了ボタンを表示（ON/OFF）</span>
+                                </label>
+                            </div>
+                            <div class="bg-teal-50 border-2 border-teal-300 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                                <label class="font-black text-teal-700 flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" id="cfg-cleared-list-enabled" checked class="w-4 h-4 accent-teal-600 rounded">
+                                    <span>正解一覧機能を使う（ON/OFF・OFFで軽量化）</span>
+                                </label>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- タブ2：挑戦チーム選択＆チーム内参加メンバー選抜 -->
@@ -1933,6 +1948,8 @@
                     clearPoints: 100,
                     shutterEnabled: true,
                     tenQuestionMode: false,
+                    submitButtonEnabled: true,
+                    clearedListEnabled: true,
                     selectedQuestionNum: null,
                     clearedQuestionNums: [],
                     timerPaused: false,
@@ -2438,7 +2455,17 @@
             }
 
             const canDraw = isMyTurn && !data.submittedFlag && !data.panelHighlightRed;
+            const submitBtnEnabled = data.submitButtonEnabled !== false;
+            const clearedListEnabled = data.clearedListEnabled !== false;
+
             document.getElementById('answerer-controls').classList.toggle('hidden', !canDraw);
+            document.getElementById('btn-submit-answer')?.classList.toggle('hidden', !submitBtnEnabled);
+            document.getElementById('btn-fs-submit')?.classList.toggle('hidden', !submitBtnEnabled);
+            document.getElementById('btn-fs-open-cleared-list')?.classList.toggle('hidden', !clearedListEnabled);
+            if (!clearedListEnabled) {
+                closeClearedListModal();
+            }
+
             document.getElementById('canvas-readonly-badge').classList.toggle('hidden', canDraw || data.status !== 'playing');
             document.getElementById('submitted-waiting-overlay').classList.toggle('hidden', !(data.status === 'playing' && data.submittedFlag && !data.panelHighlightRed));
 
@@ -2462,6 +2489,14 @@
             if (tenQChk && document.activeElement !== tenQChk) {
                 tenQChk.checked = Boolean(data.tenQuestionMode);
             }
+            const submitBtnChk = document.getElementById('cfg-submit-btn-enabled');
+            if (submitBtnChk && document.activeElement !== submitBtnChk) {
+                submitBtnChk.checked = data.submitButtonEnabled !== false;
+            }
+            const clearedListChk = document.getElementById('cfg-cleared-list-enabled');
+            if (clearedListChk && document.activeElement !== clearedListChk) {
+                clearedListChk.checked = data.clearedListEnabled !== false;
+            }
             updateShutterOverlays(data, myRole);
             renderTenQuestionButtons(data);
         }
@@ -2481,6 +2516,24 @@
                 if (!currentRoomId || !roomState) return;
                 const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
                 await updateDoc(roomRef, { tenQuestionMode: e.target.checked });
+            });
+        }
+
+        const submitBtnCfgEl = document.getElementById('cfg-submit-btn-enabled');
+        if (submitBtnCfgEl) {
+            submitBtnCfgEl.addEventListener('change', async (e) => {
+                if (!currentRoomId || !roomState) return;
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
+                await updateDoc(roomRef, { submitButtonEnabled: e.target.checked });
+            });
+        }
+
+        const clearedListCfgEl = document.getElementById('cfg-cleared-list-enabled');
+        if (clearedListCfgEl) {
+            clearedListCfgEl.addEventListener('change', async (e) => {
+                if (!currentRoomId || !roomState) return;
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
+                await updateDoc(roomRef, { clearedListEnabled: e.target.checked });
             });
         }
 
@@ -3429,6 +3482,8 @@
             const checkpointPoints = Math.max(0, parseInt(document.getElementById('cfg-checkpoint-points').value, 10) || 50);
             const clearPoints = Math.max(0, parseInt(document.getElementById('cfg-clear-points').value, 10) || 100);
             const tenQuestionMode = document.getElementById('cfg-ten-q-mode') ? document.getElementById('cfg-ten-q-mode').checked : false;
+            const submitButtonEnabled = document.getElementById('cfg-submit-btn-enabled') ? document.getElementById('cfg-submit-btn-enabled').checked : true;
+            const clearedListEnabled = document.getElementById('cfg-cleared-list-enabled') ? document.getElementById('cfg-cleared-list-enabled').checked : true;
 
             const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'stadium_rainbow_rooms', currentRoomId);
             await updateDoc(roomRef, {
@@ -3445,6 +3500,8 @@
                 clearPoints: clearPoints,
                 shutterEnabled: document.getElementById('cfg-shutter-enabled') ? document.getElementById('cfg-shutter-enabled').checked : true,
                 tenQuestionMode: tenQuestionMode,
+                submitButtonEnabled: submitButtonEnabled,
+                clearedListEnabled: clearedListEnabled,
                 selectedQuestionNum: null,
                 clearedQuestionNums: [],
                 timerPaused: false,
@@ -3526,13 +3583,16 @@
                 const activePlayer = roomState.participants?.[activeUid];
 
                 setPanelBackgroundRedState(true);
-                const redSnapshotDataUrl = createCompressedRedSnapshot();
-                let savedSnapshotUrl = redSnapshotDataUrl;
-                try {
-                    const snapPath = `stadium_images/${appId}/${currentRoomId}/cleared_${Date.now()}_${activeUid}.jpg`;
-                    savedSnapshotUrl = await uploadDataUrlToStorage(redSnapshotDataUrl, snapPath);
-                } catch (err) {
-                    console.warn("Cleared snapshot Storage upload failed, fallback to dataURL:", err);
+                let savedSnapshotUrl = '';
+                if (roomState.clearedListEnabled !== false) {
+                    const redSnapshotDataUrl = createCompressedRedSnapshot();
+                    savedSnapshotUrl = redSnapshotDataUrl;
+                    try {
+                        const snapPath = `stadium_images/${appId}/${currentRoomId}/cleared_${Date.now()}_${activeUid}.jpg`;
+                        savedSnapshotUrl = await uploadDataUrlToStorage(redSnapshotDataUrl, snapPath);
+                    } catch (err) {
+                        console.warn("Cleared snapshot Storage upload failed, fallback to dataURL:", err);
+                    }
                 }
 
                 const prevCleared = (roomState.clearedFlips || []).map((item, idx) => ({
